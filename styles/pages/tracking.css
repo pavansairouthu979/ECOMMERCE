@@ -1,81 +1,77 @@
-.main {
-  max-width: 850px;
-  margin-top: 90px;
-  margin-bottom: 100px;
-  padding-left: 30px;
-  padding-right: 30px;
-
-  /* margin-left: auto;
-     margin-right auto;
-     Is a trick for centering an element horizontally
-     without needing a container. */
-  margin-left: auto;
-  margin-right: auto;
+.order-tracking {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  padding: clamp(16px, 4vw, 44px);
+  column-gap: var(--gap);
 }
-
 .back-to-orders-link {
-  display: inline-block;
-  margin-bottom: 30px;
+  grid-column: 1/-1;
+  justify-self: start;
+  margin-bottom: 24px;
 }
-
 .delivery-date {
-  font-size: 25px;
+  font-size: clamp(22px, 3vw, 30px);
   font-weight: 700;
+  letter-spacing: -0.025em;
   margin-bottom: 10px;
 }
-
 .product-info {
-  margin-bottom: 3px;
+  color: var(--muted);
 }
-
 .product-image {
-  max-width: 150px;
-  max-height: 150px;
-  margin-top: 25px;
-  margin-bottom: 50px;
+  grid-area: 2/2/5/3;
+  max-width: 100%;
+  max-height: 140px;
+  justify-self: center;
 }
-
-.progress-labels-container {
-  display: flex;
-  justify-content: space-between;
-  font-size: 20px;
-  font-weight: 500;
-  margin-bottom: 15px;
-}
-
-.current-status {
-  color: rgb(6, 125, 98);
-}
-
-@media (max-width: 575px) {
-  .progress-labels-container {
-    font-size: 16px;
-  }
-}
-
-@media (max-width: 450px) {
-  .progress-labels-container {
-    flex-direction: column;
-    margin-bottom: 5px;
-  }
-
-  .progress-label {
-    margin-bottom: 3px;
-  }
-}
-
+.progress-labels-container,
 .progress-bar-container {
-  height: 25px;
-  width: 100%;
-
-  border: 1px solid rgb(200, 200, 200);
-  border-radius: 50px;
-  overflow: hidden;
+  grid-column: 1/-1;
 }
-
+.progress-labels-container {
+  margin: 36px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  color: var(--muted);
+  font-size: clamp(14px, 2vw, 18px);
+}
+.current-status {
+  color: var(--red);
+  font-weight: 700;
+  text-align: center;
+}
+.progress-label:last-child {
+  text-align: right;
+}
+.progress-bar-container {
+  background: var(--blush);
+  height: 12px;
+  border-radius: 8px;
+}
 .progress-bar {
-  height: 100%;
-  background-color: green;
-  border-radius: 50px;
   width: 50%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--red);
+  position: relative;
+}
+.progress-bar::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  top: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid var(--red);
+}
+@media (max-width: 575px) {
+  .order-tracking {
+    grid-template-columns: 1fr;
+  }
+  .product-image {
+    grid-area: auto;
+    margin-top: 20px;
+  }
 }

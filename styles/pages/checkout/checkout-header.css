@@ -1,103 +1,32 @@
-.checkout-header {
-  height: 60px;
-  padding-left: 30px;
-  padding-right: 30px;
-  background-color: white;
-
-  display: flex;
-  justify-content: center;
-
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-}
-
 .header-content {
-  width: 100%;
-  max-width: 1100px;
-
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 var(--gap);
+  min-height: 72px;
 }
-
-.checkout-header-left-section {
-  width: 150px;
+.checkout-header-left-section a {
+  display: inline-block;
+  vertical-align: middle;
 }
-
-.amazon-logo {
-  width: 100px;
-  margin-top: 12px;
-}
-
-.amazon-mobile-logo {
-  display: none;
-}
-
-/* @media is used to create responsive design (making the
-   website look good on any screen size). This @media
-   means when the screen width is 575px or less, different
-   styles (inside the {...}) will be applied. */
-@media (max-width: 575px) {
-  .checkout-header-left-section {
-    width: auto;
-  }
-
-  .amazon-logo {
-    display: none;
-  }
-
-  .amazon-mobile-logo {
-    display: inline-block;
-    height: 35px;
-    margin-top: 5px;
-  }
-}
-
 .checkout-header-middle-section {
-  flex: 1;
-  flex-shrink: 0;
-  text-align: center;
-
-  font-size: 25px;
-  font-weight: 500;
-
-  display: flex;
-  justify-content: center;
+  font-size: clamp(17px, 3vw, 24px);
+  font-weight: 700;
 }
-
 .return-to-home-link {
-  color: rgb(0, 113, 133);
-  font-size: 23px;
-  text-decoration: none;
-  cursor: pointer;
+  color: inherit;
+  font-weight: 400;
 }
-
-@media (max-width: 1000px) {
-  .checkout-header-middle-section {
-    font-size: 20px;
-    margin-right: 60px;
-  }
-
-  .return-to-home-link {
-    font-size: 18px;
-  }
+.return-to-home-link:hover {
+  color: white;
+  text-decoration-thickness: 2px;
 }
-
-@media (max-width: 575px) {
-  .checkout-header-middle-section {
-    margin-right: 5px;
-  }
-}
-
 .checkout-header-right-section {
-  text-align: right;
-  width: 150px;
+  justify-self: end;
+  filter: brightness(0) invert(1);
 }
-
-@media (max-width: 1000px) {
-  .checkout-header-right-section {
-    width: auto;
-  }
+.checkout-header a:focus-visible {
+  outline-color: white;
 }
