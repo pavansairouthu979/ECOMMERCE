@@ -25,6 +25,8 @@
 }
 .checkout-header-right-section {
   justify-self: end;
+}
+.checkout-header-right-section img {
   filter: brightness(0) invert(1);
 }
 .checkout-header a:focus-visible {

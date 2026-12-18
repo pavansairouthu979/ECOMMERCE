@@ -1,5 +1,10 @@
-# ECOMMERCE · JavaScript storefront
+# ECOMMERCE · Full-stack storefront
 
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-212121?logo=express)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma)
+![JWT](https://img.shields.io/badge/JWT-C5102E)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css&logoColor=white)
 ![JavaScript ES6+](https://img.shields.io/badge/JavaScript-ES6%2B-212121?logo=javascript)
@@ -8,132 +13,145 @@
 ![Git](https://img.shields.io/badge/Git-F05032?logo=git&logoColor=white)
 ![GitHub](https://img.shields.io/badge/GitHub-212121?logo=github&logoColor=white)
 
-A browser-based e-commerce demo with an Amazon-style catalog, a persistent cart and a checkout that recalculates delivery dates, shipping and tax as you shop. Four HTML pages share a responsive red-and-white theme. The app uses a public demo API and does not process payments.
+Browse 42 seeded products, build a cart as a guest, then sign in to save the cart and place a demo order. A Node.js and Express server serves the responsive storefront and REST API from one origin. PostgreSQL stores accounts, products, carts and orders.
 
-## Run locally
+**Demo scope.** Checkout records an order without collecting payment or arranging shipment. Tracking shows elapsed time against an estimated arrival date. No carrier data is available.
 
-Use Git, a modern browser and a static HTTP server. The example uses Python 3. No package installation, build step, API key or database setup is required.
+## Installation and local setup
+
+Use Git, Node.js 22.14+ with npm, PostgreSQL and a modern browser. Create an empty database named `ecommerce` owned by your development database user. For example, with PostgreSQL command-line tools configured, run `createdb ecommerce`.
 
 ```sh
 git clone https://github.com/pavansairouthu979/ECOMMERCE.git
 cd ECOMMERCE
-python -m http.server 8000 --bind 127.0.0.1
+npm ci
+node -e "require('fs').copyFileSync('.env.example','.env',1)"
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Use `python3` or `py` if needed. Open [the storefront](http://127.0.0.1:8000/amazon.html). The entry point is `amazon.html`. Serve the repository root over HTTP so the browser can load ES modules.
+Edit `.env`. Set `DATABASE_URL` to your PostgreSQL connection string, including your database username and URL-encoded password. Paste the generated random value into `JWT_SECRET`. Keep both values private. The default port is 3000.
 
-Keep an internet connection for SuperSimpleBackend, the modules hosted on unpkg and the Roboto font from Google Fonts. If the catalog or checkout stays blank, check those requests in the browser’s Network panel. The bundled product JSON is a reference snapshot and does not load automatically during an outage.
+```sh
+npm run db:setup
+npm start
+```
+
+Open [the storefront](http://127.0.0.1:3000/). Setup generates Prisma Client, applies committed migrations and upserts the [catalog](backend/products.json). Repeating setup refreshes the seeded products. Use the Node server for all four pages so relative API calls and cookies work. Stop it with Ctrl+C.
 
 ## Shopping flow
 
-| Page | What you can do |
+| Page | Features |
 | --- | --- |
-| [Catalog](amazon.html) | Browse product photos, ratings, prices and clothing size charts. Each **Add to Cart** click adds one unit and updates the badge. |
-| [Cart and checkout](checkout.html) | Review quantities, delete a line, choose shipping per product and inspect the order total. **Place your order** sends the cart to the demo API. |
-| [Orders](orders.html) | Browse two sample orders and follow **Track package** links. |
-| [Tracking](tracking.html) | See a sample shipment at the Shipped stage and return to the order list. |
+| [Catalog](amazon.html) | Search product names, review photos and ratings, open clothing size charts, choose quantities and add to cart. |
+| [Checkout](checkout.html) | Delete items, choose delivery per line and review totals. Sign in or create an account to place an order. |
+| [Orders](orders.html) | Review your own purchase history, add a previous item again or open its delivery timeline. |
+| [Tracking](tracking.html) | View the selected order item, quantity and estimated arrival date. |
 
-**Current limits.** Search, the catalog quantity selector, Update and Buy it again have no action handlers. The catalog badge starts at zero until an item is added. Checkout and sample pages have fixed item-count labels. The monetary totals use actual cart contents. Orders and tracking display static examples even after submission. Tracking logs URL parameters without using them to select a shipment.
+Guest carts start empty and use LocalStorage. Registration and login merge guest items into the account cart. Matching quantities are added and the saved delivery selection wins. Signing out clears the session cookie. The account cart stays in PostgreSQL.
 
 ## Implemented technology stack
 
-| Area | Technologies and responsibilities |
+| Layer | Tools |
 | --- | --- |
-| Presentation | HTML5, CSS3, CSS Grid and Flexbox provide responsive web design. Shared CSS custom properties define colors, spacing and shadows. |
-| Browser logic | JavaScript ES6+ modules, classes, DOM manipulation and event listeners render cards and update checkout. |
-| Networking | REST APIs, Fetch API, XMLHttpRequest, JSON, Promises and async/await handle loading and order submission. |
-| State and dates | LocalStorage persists JSON under `cart` and `orders`. Day.js calculates and formats expected delivery dates. |
-| Testing and collaboration | Jasmine 5.1.1 runs in the browser. Git and GitHub maintain source and history. |
+| Interface | HTML5, CSS3, CSS Grid, Flexbox, responsive web design and Roboto with system fallbacks |
+| Browser | JavaScript ES6+ modules, DOM manipulation, Fetch API, JSON, Promises, async/await, LocalStorage and Day.js |
+| Server | Node.js, npm, Express.js, REST APIs, cookie-parser, express-rate-limit, JWT authentication via jsonwebtoken and Node crypto scrypt |
+| Persistence | PostgreSQL, Prisma ORM and SQL migrations |
+| Verification and collaboration | Jasmine 5.1.1, Node test runner, Supertest, Git and GitHub |
+
+The original XMLHttpRequest example remains in [backend-practice.js](data/backend-practice.js). The active storefront uses Fetch with its own API. The earlier local order helper and alternative cart exercises are outside the live flow.
 
 ## Project structure
 
 ```text
 ECOMMERCE/
-├── amazon.html                Catalog entry point
-├── checkout.html              Cart and payment summary
-├── orders.html                Sample order history
-├── tracking.html              Sample package status
-├── backend/products.json      Snapshot of 42 products
-├── data/                      Product models, cart, orders and delivery options
-├── images/                    Product photos, ratings, logos and icons
-├── scripts/
-│   ├── amazon.js              Catalog rendering and cart events
-│   ├── checkout.js            Asynchronous checkout initialization
-│   ├── checkout/              Order and payment rendering
-│   └── utils/money.js         Currency formatting
-├── styles/
-│   ├── shared/                Theme and navigation
-│   └── pages/                 Catalog, checkout, orders and tracking styles
-└── tests/                     Jasmine runner, specs and simple console checks
+├── amazon.html, checkout.html, orders.html, tracking.html
+├── backend/
+│   ├── server.js        HTTP listener
+│   ├── app.js           Routes, authentication and transactions
+│   ├── seed.js          Product upserts from products.json
+│   └── api.test.js      Integration tests
+├── prisma/              Database schema and migrations
+├── data/                Browser models and shared delivery options
+├── scripts/             Account controls, catalog, checkout and order views
+├── styles/              Shared theme and page layouts
+├── images/              Product photos, ratings, logos and icons
+├── tests/               Jasmine runner and browser specs
+├── .env.example         Local configuration template
+└── package.json         Dependencies and npm scripts
 ```
 
 ## Application architecture
 
-1. [Product loading](data/products.js) maps API records to `Product` or `Clothing` instances. [The catalog](scripts/amazon.js) renders their markup and connects buttons to [cart operations](data/cart.js).
-2. A browser with no saved cart starts with two packs of socks and one basketball. Cart changes persist locally. The alternate `cart-class.js` and `cart-oop.js` files are practice implementations.
-3. [Checkout](scripts/checkout.js) loads products, waits for the cart request and renders [delivery choices](scripts/checkout/orderSummary.js) and [payment totals](scripts/checkout/paymentSummary.js). Changing a delivery option refreshes both summaries.
-4. [Order storage](data/orders.js) prepends the parsed response to local history. Checkout redirects to the sample orders page even after a caught request error. A redirect alone does not confirm success.
+1. [Express](backend/app.js) serves the storefront and reads products through [Prisma](prisma/schema.prisma). [Browser models](data/products.js) convert API records into product cards.
+2. [Account controls](scripts/account.js) establish a 24-hour JWT session in an HttpOnly, SameSite Strict cookie scoped to `/api`. Production mode sets Secure and requires HTTPS. The server identifies the owner from the signed token.
+3. [Cart operations](data/cart.js) include the account ID and cart revision to detect stale tabs. Each successful write increments the revision. Reload after a conflict.
+4. [Checkout](scripts/checkout/paymentSummary.js) previews totals. The server independently prices the saved cart and checks the submitted total. A single transaction records an order snapshot and clears the cart. A failed check rolls back both operations.
+5. [Order views](scripts/orders.js) read saved item names, images, prices and delivery times so historical orders reflect the purchase.
 
 ### Pricing and delivery
 
-Prices are in US cents. Multiply each unit price by its quantity, sum the lines and add shipping once per line. Estimated tax is 10% of the subtotal including shipping. The [currency formatter](scripts/utils/money.js) rounds to the nearest cent for display.
+Prices use integer US cents. Multiply unit prices by quantities and add shipping once per product line. Estimated tax is 10% of that subtotal, rounded to the nearest cent.
 
-| Delivery ID | Calendar days | Shipping per line |
+| Delivery ID | Calendar days | Shipping |
 | --- | ---: | ---: |
 | `1` | 7 | Free |
 | `2` | 3 | $4.99 |
 | `3` | 1 | $9.99 |
 
-## API reference
+## REST API
 
-The client calls [SuperSimpleBackend](https://supersimplebackend.dev). The repository contains the browser client and [sample product data](backend/products.json). No local API server runs with the app.
+Use the same origin and send JSON with `Content-Type: application/json` for writes. Keep the session cookie from registration or login. Use an empty object for logout.
 
-| Method | Path | Client behavior |
+| Method and path | Access | Input or response |
 | --- | --- | --- |
-| GET | `/products` | Catalog uses XMLHttpRequest. Checkout and its rendering tests use Fetch. Both expect a JSON array with `id`, `name`, `image`, `rating.stars`, `rating.count` and `priceCents`. Clothing also uses `type` and `sizeChartLink`. |
-| GET | `/cart` | Checkout logs the XMLHttpRequest response and continues on load. LocalStorage remains the source of cart items. |
-| POST | `/orders` | Fetch sends `Content-Type: application/json` and stores the returned JSON order object. |
+| GET `/api/products` | Public | Catalog array with IDs, names, prices, ratings, images and optional size charts |
+| GET `/api/products/:id` | Public | One product |
+| POST `/api/auth/register` | Public | Email, password of 8–128 characters and optional guest cart. Returns the account and sets a cookie |
+| POST `/api/auth/login` | Public | Same fields as registration. Returns the merged account cart and revision |
+| GET `/api/auth/me` | Public | Account profile or null |
+| POST `/api/auth/logout` | Public | Clears the browser cookie and returns 204 |
+| GET `/api/cart` | Signed in | Profile with `id`, `email`, `revision` and `cart` |
+| PUT `/api/cart` | Signed in | Replace the cart using the current account ID and revision. Returns the updated profile |
+| POST `/api/orders` | Signed in | Send `userId`, `revision` and `totalCents`. Returns the new order with HTTP 201 |
+| GET `/api/orders` | Signed in | Account orders, newest first |
+| GET `/api/orders/:id` | Signed in | One owned order with its purchased items |
 
-Example request body for `POST /orders`
+Example body for `PUT /api/cart`. Replace the example ID and revision with the current profile values. Use one line per product and quantities from 1 to 99.
 
 ```json
 {
+  "userId": "your-account-id",
+  "revision": 0,
   "cart": [
     {
       "productId": "e43638ce-6aa0-4b85-b27f-e1d07eb678c6",
       "quantity": 2,
-      "deliveryOptionId": "1"
+      "deliveryOptionId": "2"
     }
   ]
 }
 ```
 
+Errors return an `error` message. Common statuses include 400 for invalid input, 401 for missing authentication, 404 for unavailable orders, 409 for conflicts and 429 for rate-limited sign-in attempts.
+
 ## Testing
 
-With the server running, open [the Jasmine runner](http://127.0.0.1:8000/tests/tests.html). Expect **7 specs and 0 failures** across currency formatting, adding new and existing products, checkout rendering and removal. The checkout suite needs the live product service and unpkg. The [simple currency checks](http://127.0.0.1:8000/tests/tests-simple/tests.html) print three results in the browser console.
+Use a dedicated development database with the seeded catalog. Run `npm test` for three Supertest integration tests covering product access, authentication, guest merging, invalid carts, stale writes, totals, concurrent checkout and order ownership. Tests create temporary accounts and remove their records afterward.
 
-For a manual smoke test, use a fresh browser profile so existing cart data stays intact.
+With the app running, open [Jasmine](http://127.0.0.1:3000/tests/tests.html) for seven browser specs covering currency formatting, cart additions, rendering and deletion. The [simple currency checks](http://127.0.0.1:3000/tests/tests-simple/tests.html) print results in the console.
 
-1. Add the first socks pack once. With the default cart, the badge should read **4**.
-2. Open the cart. At the snapshot prices, expect $53.65 in items, $4.99 in shipping, $5.86 in tax and **$64.50** total.
-3. Select one-day shipping for the socks. Confirm **$75.49** total, then delete the socks and confirm **$28.53**. Reload to verify persistence.
-4. Return to the catalog, open **Returns & Orders**, follow **Track package** and use **View all orders**. Repeat at phone and desktop widths.
-
-## Future enhancements
-
-Connect search and quantity controls, derive every count from cart state, render saved orders and shipment details, and show loading, empty and retry states. Add accessible names for image controls and keyboard support for cart actions.
+For a manual smoke test, add two socks packs to an empty cart, create an account and choose three-day delivery. Expect $21.80 in items, $4.99 shipping, $2.68 tax and **$29.47** total. Place the demo order, open tracking, then sign out and back in to confirm the order persists.
 
 ## Full-stack development roadmap
 
-The following tools are planned. They are outside the current application stack.
+**Implemented** — Node.js, Express.js, npm, PostgreSQL, Prisma ORM, JWT authentication and Supertest.
 
-| Phase | Planned work |
-| --- | --- |
-| 1. Frontend tooling | Introduce npm and Vite, then migrate product and cart models to TypeScript. |
-| 2. API | Build a Node.js service with Express.js for catalog, cart and order routes. |
-| 3. Persistence | Model products, users, order lines and delivery choices in PostgreSQL using Prisma ORM. |
-| 4. Accounts | Add JWT authentication and enforce ownership checks for carts and orders. |
-| 5. Automated verification | Exercise API routes with Supertest and run complete shopping flows with Playwright. |
+**Planned** — Introduce TypeScript for shared request and response types, Vite for frontend builds and Playwright for a maintained end-to-end test suite.
+
+## Future enhancements
+
+Add password recovery, email verification, inventory controls, pagination, a payment provider sandbox and carrier status updates.
 
 ## Author
 
